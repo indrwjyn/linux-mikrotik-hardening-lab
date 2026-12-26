@@ -1,0 +1,26 @@
+# arsip dan laporan
+*.zip
+*.7z
+*.rar
+*.docx
+*.pdf
+# screenshot mentah, soal, chat
+Screenshot*
+soal/
+chat/
+raw/
+# kredensial dan data mesin
+.env*
+*.key
+*.pem
+*.crt
+*.p12
+id_rsa*
+id_ed25519*
+*.secret
+*.backup
+*.rsc
+*.log
+*.pcap
+*.vdi
+*.ova
