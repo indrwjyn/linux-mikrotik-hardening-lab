@@ -167,27 +167,31 @@ sshd -t && systemctl reload ssh
 
 ```
 a2enmod ssl headers
+mkdir -p /etc/ssl/gin
 openssl req -x509 -newkey rsa:2048 -sha256 -days 365 -nodes \
-  -keyout /etc/ssl/gkn/server-core.key -out /etc/ssl/gkn/server-core.crt \
-  -subj "/CN=server-core.gkn.co.id" \
-  -addext "subjectAltName=DNS:server-core.gkn.co.id,DNS:www.gkn.co.id,IP:192.168.10.10"
+  -keyout /etc/ssl/gin/server-core.key -out /etc/ssl/gin/server-core.crt \
+  -subj "/CN=server-core.gin.co.id" \
+  -addext "subjectAltName=DNS:server-core.gin.co.id,DNS:mail.gin.co.id,DNS:www.gin.co.id,IP:192.168.10.10"
 
-# /etc/apache2/sites-available/gkn-web.conf
+# /etc/apache2/sites-available/gin-web.conf
 <VirtualHost *:80>
-    ServerName server-core.gkn.co.id
-    Redirect permanent / https://server-core.gkn.co.id/
+    ServerName server-core.gin.co.id
+    Redirect permanent / https://server-core.gin.co.id/
 </VirtualHost>
 <VirtualHost *:443>
-    ServerName server-core.gkn.co.id
+    ServerName server-core.gin.co.id
     DocumentRoot /var/www/html
     SSLEngine on
-    SSLCertificateFile /etc/ssl/gkn/server-core.crt
-    SSLCertificateKeyFile /etc/ssl/gkn/server-core.key
+    SSLCertificateFile /etc/ssl/gin/server-core.crt
+    SSLCertificateKeyFile /etc/ssl/gin/server-core.key
     SSLProtocol -all +TLSv1.2 +TLSv1.3
     Header always set Strict-Transport-Security "max-age=31536000"
 </VirtualHost>
 
-a2ensite gkn-web
+# /etc/apache2/sites-available/000-default.conf diberi nama sendiri
+# ServerName default.gin.co.id
+
+a2ensite gin-web
 apache2ctl configtest && systemctl restart apache2
 ```
 
@@ -204,7 +208,7 @@ nmap -sS -p 1-1000 -T4 --max-retries 1 192.168.10.1
 **DebianServer (root)**
 
 ```
-printf 'Subject: Uji Mail T14\n\nTes kirim dari staff1.\n' | sendmail -f staff1@gkn.co.id staff2@gkn.co.id
+printf 'Subject: Uji Mail T14\n\nTes kirim dari staff1.\n' | sendmail -f staff1@gin.co.id staff2@gin.co.id
 openssl s_client -starttls smtp -connect 127.0.0.1:25 -brief </dev/null
 openssl s_client -starttls imap -connect 127.0.0.1:143 -brief </dev/null
 ```
@@ -237,6 +241,16 @@ truncate -s 200M /srv/kuota.img
 mkfs.ext4 -q -O quota -E quotatype=usrquota:grpquota /srv/kuota.img
 mount -o loop,usrquota,grpquota /srv/kuota.img /srv/kuota
 setquota -u staff1 20480 25600 0 0 /srv/kuota
+```
+
+**DebianServer (root)**
+
+```
+cp -a /etc/fstab /root/fstab.before-kuota
+grep -q ' /srv/kuota ' /etc/fstab || echo '/srv/kuota.img /srv/kuota ext4 loop,usrquota,grpquota,nofail 0 0' >> /etc/fstab
+systemctl daemon-reload
+umount /srv/kuota && mount /srv/kuota
+findmnt /srv/kuota; repquota /srv/kuota
 ```
 
 ## Monitoring: SNMPv3, Syslog, dan Zabbix
@@ -290,16 +304,16 @@ eapol_test -c /root/eap.conf -a 127.0.0.1 -s <SECRET>
 ```
 [sssd]
 services = nss, pam
-domains = gkn
+domains = gin
 
-[domain/gkn]
+[domain/gin]
 id_provider = ldap
 auth_provider = ldap
 ldap_uri = ldap://192.168.10.10
-ldap_search_base = dc=gkn,dc=co,dc=id
+ldap_search_base = dc=gin,dc=co,dc=id
 ldap_id_use_start_tls = true
 ldap_tls_reqcert = demand
-ldap_tls_cacert = /etc/ssl/certs/t14-ldap.crt
+ldap_tls_cacert = /etc/ssl/certs/gin-server-core.crt
 cache_credentials = true
 ```
 
@@ -314,10 +328,55 @@ cache_credentials = true
 /ip firewall filter add chain=forward in-interface=vlan30-guest dst-address=192.168.10.10 connection-nat-state=dstnat action=accept comment="T14-XVLAN allow" place-before=[:pick [find where chain=forward action=drop dynamic=no] 0]
 ```
 
+## Penyesuaian Domain ke gin.co.id
+
+**DebianServer (root): mail dan hostname**
+
+```
+echo gin.co.id > /etc/mailname
+postconf -e myhostname=server-core.gin.co.id mydomain=gin.co.id myorigin=/etc/mailname
+# gin.co.id juga ditambahkan ke mydestination
+systemctl reload postfix
+hostnamectl set-hostname server-core.gin.co.id
+sed -i 's/^127\.0\.1\.1.*/127.0.1.1 server-core.gin.co.id server-core/' /etc/hosts
+hostname -f
+```
+
+**DebianServer (root): salin direktori LDAP ke suffix baru**
+
+```
+# database mdb baru dc=gin,dc=co,dc=id di /var/lib/ldap/gin dibuat dengan ldapadd
+slapcat -b <SUFFIX_LAMA> | sed 's/<SUFFIX_LAMA>/dc=gin,dc=co,dc=id/g;s/<DOMAIN_LAMA>/gin.co.id/g' > /root/ldap-gin.ldif
+systemctl stop slapd
+slapadd -b dc=gin,dc=co,dc=id -l /root/ldap-gin.ldif
+chown -R openldap:openldap /var/lib/ldap/gin
+systemctl start slapd
+```
+
+**client-linux (root): uji dari sisi klien**
+
+```
+dig @192.168.10.10 server-core.gin.co.id +short
+dig @192.168.10.10 MX gin.co.id +short
+echo | openssl s_client -connect 192.168.10.10:443 -servername server-core.gin.co.id 2>/dev/null | openssl x509 -noout -subject -ext subjectAltName
+```
+
 ## Verifikasi Akhir
 
 **client-linux (root)**
 
 ```
+dig @192.168.10.10 server-core.gin.co.id +short
+dig @192.168.10.10 -x 192.168.10.10 +short
 nmap -sS -p 22,53,80,389,443,445,2049,3128 192.168.10.10
+```
+
+## A. Server mati atau layanan berhenti
+
+**DebianServer (root)**
+
+```
+systemctl stop named
+systemctl start named
+journalctl -u named --since today --no-pager | grep -E 'Stopping|Stopped|Started' | tail -n 6
 ```

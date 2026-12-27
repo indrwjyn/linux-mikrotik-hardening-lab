@@ -19,13 +19,13 @@ Diagram source: [topologi.drawio](docs/topologi.drawio). Labels are in Indonesia
 | client-linux | Admin and testing client | 192.168.10.20 |
 | DebianOS | GUI and Guest client | 192.168.10.50, 192.168.30.199 |
 
-All addresses are private IPs inside a virtual lab.
+All addresses are private IPs inside a virtual lab. The lab domain is `gin.co.id` and the server hostname is `server-core.gin.co.id`.
 
 ## Service status
 
 | No | Service | Status |
 |---|---|---|
-| 1 | OS, partitions, swap, quota | Tested, quota not persistent |
+| 1 | OS, partitions, swap, quota | Tested |
 | 2 | SSH hardening | Tested, password login still enabled |
 | 3 | DHCP | Partial, no relay |
 | 4 | Forward and reverse DNS | Tested |
@@ -121,9 +121,9 @@ Transparent proxy, DHCP relay and 802.1X on a physical access point are not impl
 
 ### Nmap port scan
 
-**Figure 4.1.** Nmap result against DebianServer
+**Figure 4.1.** Nmap result against DebianServer (long OS guess line cropped)
 
-![Nmap result against DebianServer](docs/images/gambar-4-1.png)
+![Nmap result against DebianServer (long OS guess line cropped)](docs/images/gambar-4-1.png)
 
 
 ### SSH brute force simulation
@@ -165,13 +165,13 @@ Transparent proxy, DHCP relay and 802.1X on a physical access point are not impl
 
 ### HTTPS web server and HSTS
 
-**Figure 6.3.** Apache syntax OK and port 443 virtual host active
+**Figure 6.3.** Apache syntax OK and gin.co.id virtual hosts active on ports 80 and 443
 
-![Apache syntax OK and port 443 virtual host active](docs/images/gambar-6-3.png)
+![Apache syntax OK and gin.co.id virtual hosts active on ports 80 and 443](docs/images/gambar-6-3.png)
 
-**Figure 6.4.** 200 response with HSTS header, 301 redirect and open port 443
+**Figure 6.4.** 200 response with HSTS header and 301 redirect to https://server-core.gin.co.id/
 
-![200 response with HSTS header, 301 redirect and open port 443](docs/images/gambar-6-4.png)
+![200 response with HSTS header and 301 redirect to https://server-core.gin.co.id/](docs/images/gambar-6-4.png)
 
 
 ### Port scanner detection on MikroTik
@@ -221,9 +221,9 @@ Transparent proxy, DHCP relay and 802.1X on a physical access point are not impl
 
 ### DNS server
 
-**Figure 9.1.** Both zones pass the check and named listens on 192.168.10.10:53
+**Figure 9.1.** The gin.co.id zone passes the check and named listens on 192.168.10.10:53
 
-![Both zones pass the check and named listens on 192.168.10.10:53](docs/images/gambar-9-1.png)
+![The gin.co.id zone passes the check and named listens on 192.168.10.10:53](docs/images/gambar-9-1.png)
 
 **Figure 9.2.** Forward, reverse, MX and external domain tests from client-linux
 
@@ -246,6 +246,10 @@ Transparent proxy, DHCP relay and 802.1X on a physical access point are not impl
 **Figure 11.1.** Writing stops with Disk quota exceeded at the 25 MB limit
 
 ![Writing stops with Disk quota exceeded at the 25 MB limit](docs/images/gambar-11-1.png)
+
+**Figure 11.2.** Mount from fstab works and the staff1 quota still applies
+
+![Mount from fstab works and the staff1 quota still applies](docs/images/gambar-11-2.png)
 
 
 ### DHCP reservation
@@ -326,9 +330,9 @@ Transparent proxy, DHCP relay and 802.1X on a physical access point are not impl
 
 ### LDAP and domain join
 
-**Figure 19.1.** t14ldap entry found over StartTLS
+**Figure 19.1.** t14ldap entry found under dc=gin,dc=co,dc=id over StartTLS
 
-![t14ldap entry found over StartTLS](docs/images/gambar-19-1.png)
+![t14ldap entry found under dc=gin,dc=co,dc=id over StartTLS](docs/images/gambar-19-1.png)
 
 **Figure 19.2.** LDAP user recognised and able to log in on client-linux
 
@@ -357,36 +361,59 @@ Transparent proxy, DHCP relay and 802.1X on a physical access point are not impl
 ![T14-XVLAN counters increase and the Guest drop rules remain](docs/images/gambar-21-2.png)
 
 
+### Domain migration to gin.co.id
+
+**Figure 22.1.** The server full hostname is server-core.gin.co.id
+
+![The server full hostname is server-core.gin.co.id](docs/images/gambar-22-1.png)
+
+**Figure 22.2.** DNS, certificate and HTTPS response now use gin.co.id
+
+![DNS, certificate and HTTPS response now use gin.co.id](docs/images/gambar-22-2.png)
+
+
 ### Final verification
 
-**Figure 22.1.** All service ports open and DNS answers
+**Figure 23.1.** All service ports open and DNS answers
 
-![All service ports open and DNS answers](docs/images/gambar-22-1.png)
+![All service ports open and DNS answers](docs/images/gambar-23-1.png)
 
-**Figure 22.2.** Final INPUT rules with DROP policy
+**Figure 23.2.** Final INPUT rules with DROP policy
 
-![Final INPUT rules with DROP policy](docs/images/gambar-22-2.png)
+![Final INPUT rules with DROP policy](docs/images/gambar-23-2.png)
 
-**Figure 23.1.** Main services enabled and active
+**Figure 24.1.** Main services enabled and active
 
-![Main services enabled and active](docs/images/gambar-23-1.png)
+![Main services enabled and active](docs/images/gambar-24-1.png)
 
 
 ### Failover simulation: service down
 
-**Figure 24.1.** Apache stopped
+**Figure 25.1.** Apache stopped
 
-![Apache stopped](docs/images/gambar-24-1.png)
+![Apache stopped](docs/images/gambar-25-1.png)
 
-**Figure 24.2.** Client detects that the web is down
+**Figure 25.2.** Client detects that the web is down
 
-![Client detects that the web is down](docs/images/gambar-24-2.png)
+![Client detects that the web is down](docs/images/gambar-25-2.png)
 
-**Figure 24.3.** Log checked and the service started again
+**Figure 25.3.** Log checked and the service started again
 
-![Log checked and the service started again](docs/images/gambar-24-3.png)
+![Log checked and the service started again](docs/images/gambar-25-3.png)
 
-**Figure 24.4.** Web responds with 200 again
+**Figure 25.4.** Web responds with 200 again
 
-![Web responds with 200 again](docs/images/gambar-24-4.png)
+![Web responds with 200 again](docs/images/gambar-25-4.png)
+
+**Figure 25.5.** DNS query is refused while named is stopped
+
+![DNS query is refused while named is stopped](docs/images/gambar-25-5.png)
+
+**Figure 25.6.** systemd log records the stop and start times
+
+![systemd log records the stop and start times](docs/images/gambar-25-6.png)
+
+**Figure 25.7.** DNS answers again after named is running
+
+![DNS answers again after named is running](docs/images/gambar-25-7.png)
 
