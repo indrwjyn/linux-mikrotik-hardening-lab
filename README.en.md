@@ -4,6 +4,8 @@
 
 Final project lab for a Computer Network Administration course. It hardens a Debian server and a MikroTik router in VirtualBox with a stateful firewall, Fail2ban, VLAN isolation and the integration of 11 services. Results are verified from the client side.
 
+Main configuration files are in [configs/](configs/README.md).
+
 ## Topology
 
 ![Integrated network topology](docs/images/topologi.png)
@@ -29,11 +31,11 @@ All addresses are private IPs inside a virtual lab. The lab domain is `gin.co.id
 | 2 | SSH hardening | Tested, password login still enabled |
 | 3 | DHCP | Partial, no relay |
 | 4 | Forward and reverse DNS | Tested |
-| 5 | Samba, NFS, LDAP | Tested |
+| 5 | Samba, NFS, LDAP | Partial, Samba/NFS do not use LDAP accounts yet |
 | 6 | HTTPS web and HSTS | Tested, self-signed certificate |
 | 7 | Mail and webmail | Tested |
 | 8 | Squid proxy | Cache tested, not transparent |
-| 9 | RADIUS and 802.1X | PEAP tested without a physical AP |
+| 9 | RADIUS and 802.1X | PEAP tested without a physical AP or CAPsMAN |
 | 10 | Monitoring and syslog | Tested |
 | 11 | Firewall hardening | Tested |
 
@@ -43,7 +45,7 @@ All addresses are private IPs inside a virtual lab. The lab domain is `gin.co.id
 
 ## Limitations
 
-Transparent proxy, DHCP relay and 802.1X on a physical access point are not implemented. Certificates are self-signed. This setup is for learning, not production.
+Transparent proxy, DHCP relay, LDAP integration for Samba/NFS, CAPsMAN and 802.1X on a physical access point are not implemented. Certificates are self-signed. This setup is for learning, not production.
 
 ## Evidence gallery
 

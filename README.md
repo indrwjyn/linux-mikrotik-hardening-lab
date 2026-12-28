@@ -4,6 +4,8 @@
 
 Lab proyek akhir Administrasi Jaringan Komputer. Isinya pengamanan server Debian dan router MikroTik di VirtualBox: firewall stateful, Fail2ban, isolasi VLAN, dan integrasi 11 layanan. Semua hasil dibuktikan lewat pengujian dari sisi klien.
 
+Konfigurasi utama ada di [configs/](configs/README.md).
+
 ## Topologi
 
 ![Topologi jaringan terintegrasi](docs/images/topologi.png)
@@ -29,11 +31,11 @@ Semua alamat adalah IP privat lab virtual. Domain lab adalah `gin.co.id` dengan 
 | 2 | SSH hardening | Teruji, login password masih aktif |
 | 3 | DHCP | Sebagian, tanpa relay |
 | 4 | DNS forward dan reverse | Teruji |
-| 5 | Samba, NFS, LDAP | Teruji |
+| 5 | Samba, NFS, LDAP | Sebagian, Samba/NFS belum memakai akun LDAP |
 | 6 | Web HTTPS dan HSTS | Teruji, sertifikat self-signed |
 | 7 | Mail dan webmail | Teruji |
 | 8 | Proxy Squid | Cache teruji, belum transparan |
-| 9 | RADIUS dan 802.1X | PEAP diuji tanpa access point fisik |
+| 9 | RADIUS dan 802.1X | PEAP diuji tanpa access point fisik dan CAPsMAN |
 | 10 | Monitoring dan syslog | Teruji |
 | 11 | Firewall hardening | Teruji |
 
@@ -43,7 +45,7 @@ Semua alamat adalah IP privat lab virtual. Domain lab adalah `gin.co.id` dengan 
 
 ## Keterbatasan
 
-Transparent proxy, DHCP relay, dan 802.1X pada access point fisik belum dikerjakan. Sertifikat yang dipakai masih self-signed. Konfigurasi ini untuk belajar, bukan untuk produksi.
+Transparent proxy, DHCP relay, integrasi LDAP untuk Samba/NFS, CAPsMAN, dan 802.1X pada access point fisik belum dikerjakan. Sertifikat yang dipakai masih self-signed. Konfigurasi ini untuk belajar, bukan untuk produksi.
 
 ## Galeri bukti
 
